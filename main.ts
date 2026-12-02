@@ -1,27 +1,28 @@
-// Standup Alibi Sprint — one-line excuse for missing the morning standup.
-// Node 22, TypeScript, Node stdlib only. Resolves paths from its own file
-// location and writes the line to $MAKEFUN_OUTPUT_DIR/entry.txt.
+// Standup Alibi Sprint — entry 2
+// Writes a single original one-line excuse for missing the morning
+// standup meeting to $MAKEFUN_OUTPUT_DIR/entry.txt.
+//
+// Rules honoured:
+// - MAKEFUN_OUTPUT_DIR must be set; no fallback directory is used.
+// - The output directory is never deleted and never bare-chmodded.
+// - Only the entry file itself is chmodded (0644).
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const LINE =
-  "My cat walked across my keyboard and filed a PTO request for this morning, and HR approved it in four minutes.";
+  "My smart lock updated overnight, decided my fingerprint was a stranger, and locked me out of my own flat in my slippers.";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// The entry root is derived from this file's own location, never cwd.
-void fileURLToPath(import.meta.url);
-
 mkdirSync(outDir, { recursive: true });
 
-const outFile = join(outDir, "entry.txt");
-writeFileSync(outFile, LINE + "\n", "utf8");
+const entryPath = join(outDir, "entry.txt");
+writeFileSync(entryPath, LINE + "\n", "utf8");
 try {
-  chmodSync(outFile, 0o644);
+  chmodSync(entryPath, 0o644);
 } catch {
-  // chmod is best-effort; the file content is what matters.
+  // Best effort only; a failed chmod must not fail the run.
 }
